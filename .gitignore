@@ -1,0 +1,27 @@
+# node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+
+# cloudflare
+.wrangler/
+.dev.vars*
+
+# secrets
+.env
+.env.*
+
+# editors and operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+
+# local work, not part of the app
+PLAN.md
+docs/
+online/scripts/
+online/tests/
