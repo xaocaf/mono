@@ -519,6 +519,16 @@ compare.addEventListener('keydown', e => {
 });
 compare.addEventListener('keyup', () => show(false));
 
+async function saveOnDesktop(photo: Blob, name: string): Promise<void> {
+  const token = document.querySelector<HTMLMetaElement>('meta[name=token]')!.content;
+  const headers = { 'X-Mono-Token': token, 'X-Mono-Name': encodeURIComponent(name) };
+  const status = await fetch('/save', { method: 'POST', headers, body: photo })
+    .then(async r => (await r.json()).status)
+    .catch(() => 'error');
+  if (status === 'saved') tell('saved');
+  if (status === 'error') tell("this photo couldn't be saved");
+}
+
 save.addEventListener('click', () => {
   if (!photo) return;
   save.disabled = true;
@@ -534,6 +544,7 @@ save.addEventListener('click', () => {
     async blob => {
       save.disabled = false;
       if (!blob) return tell("this photo couldn't be saved");
+      if (import.meta.env.MODE === 'offline') return saveOnDesktop(blob, name);
       const out = new File([blob], name, { type: 'image/jpeg' });
       if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [out] })) {
         try {
@@ -572,7 +583,8 @@ async function begin(): Promise<void> {
     renderer = new Renderer(canvas);
   } catch {
     await played;
-    document.querySelector('#splash p')!.textContent = 'mono needs a newer browser';
+    document.querySelector('#splash p')!.textContent =
+      import.meta.env.MODE === 'offline' ? "mono can't use this computer's graphics" : 'mono needs a newer browser';
     return;
   }
   canvas.addEventListener('webglcontextlost', e => e.preventDefault());
