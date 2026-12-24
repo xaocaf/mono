@@ -5,6 +5,11 @@ coverage/
 *.tsbuildinfo
 *.log
 
+# python
+env/
+__pycache__/
+*.pyc
+
 # cloudflare
 .wrangler/
 .dev.vars*
@@ -25,3 +30,4 @@ PLAN.md
 docs/
 online/scripts/
 online/tests/
+offline/tests/
